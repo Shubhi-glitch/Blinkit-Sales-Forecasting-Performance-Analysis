@@ -1,93 +1,41 @@
-# Blinkit Sales Forecasting & Performance Analysis (Python, Power BI & ML)
+# Blinkit sales analysis and prediction
 
-## 📍 Project Overview
-This project performs an end-to-end analysis of Blinkit (formerly Grofers) retail sales data to understand business performance, explore key contributing factors, and build predictive models to forecast sales.  
-Using **Python (in Google Colab)**, **Machine Learning**, and **Power BI dashboards**, this project provides insights to support business decision-making and profitability improvement.
+What drives an item's sales in a grocery outlet, and how well can it be predicted? Python, scikit-learn and Power BI on 8,523 item records.
 
----
+## Results
 
-## 🎯 Objectives
-- Analyze sales performance and customer ratings using key KPIs
-- Understand how product attributes and outlet characteristics affect total sales
-- Build Machine Learning models to predict future sales
-- Evaluate models and optimize performance using feature engineering and hyperparameter tuning
+Models were trained on 80% of the rows (6,818) and tested on the other 20% (1,705):
 
----
+| Model | MAE | RMSE | R² |
+|---|---|---|---|
+| Linear regression | 52.31 | 62.49 | 0.01 |
+| Random forest | **32.67** | **43.52** | **0.52** |
+| Random forest, tuned by 3-fold CV | 39.94 | 49.60 | 0.38 |
 
-## 📊 Key KPIs
-| KPI | Description |
-|-----|------------|
-| Total Sales | Final revenue generated |
-| Average Sales | Revenue per selling unit |
-| Number of Items | Count of unique item types |
-| Average Rating | Customer satisfaction score |
+What this shows:
 
----
+- A linear model explains almost nothing here. The random forest explains about half of the variation.
+- Tuning made the test result **worse**. The search picked its settings by cross-validation, where its own error was higher still (MAE 44.42). Such a gap suggests the test split may be easier than it should be, for example through near-identical rows on both sides. That needs checking before trusting the 0.52.
 
-## 📈 Visual Dashboard Insights (Power BI / Python)
-| Analysis | Key Insight | Visualization |
-|----------|--------------|----------------|
-| Sales by Fat Content | Effect of fat level on sales | Donut chart |
-| Sales by Item Type | Best-selling categories | Bar chart |
-| Sales by Outlet Size & Type | Outlet performance comparison | Pie + Stacked chart |
-| Sales by Location | Tier-wise customer preference | Bar chart |
-| Sales by Establishment Year | Outlet age vs sales | Line chart |
+## Approach
 
----
+1. Clean the categories and fill missing item weights
+2. One-hot encode the categorical columns inside a scikit-learn pipeline
+3. Compare linear regression with a random forest, then tune with `RandomizedSearchCV` (20 settings, 3 folds)
+4. Check residuals and feature importance
 
-## 🤖 Machine Learning Models
-| Model | R² Score | Description |
-|--------|-------------|-------------|
-| Linear Regression | Baseline ML model | Poor handling of complex patterns |
-| Random Forest Regressor | Highest accuracy | Best performing model |
-| Tuned Random Forest | Optimized using RandomizedSearchCV | Better generalization |
+The notebook covers sales by fat content, item type, outlet size, outlet type, location and age.
 
----
+## Files
 
-## 🧠 ML Workflow
-Data Cleaning → Feature Encoding → Train-Test Split →
-Model Training → Hyperparameter Tuning →
-Feature Importance → Residual Analysis → Prediction
+| File | Contents |
+|---|---|
+| `Blinkit_Sales_Forecasting_&_Performance_Analysis.ipynb` | Full analysis with outputs |
+| `blinkit_data.csv` | Dataset |
 
----
+Open the notebook in [Google Colab](https://colab.research.google.com) or Jupyter, and upload the CSV next to it.
 
-## 📌 Steps Implemented
-- Missing value handling with **SimpleImputer**
-- One-Hot Encoding for categorical features
-- Random Forest model training & evaluation
-- Hyperparameter tuning using **RandomizedSearchCV**
-- Prediction on new sample input
-- Feature importance analysis
+## Next
 
----
-
-## 🔮 Sample Prediction Output
-```python
-Predicted Sales for new item: 178.62
-🛠 Tech Stack Used
-
-Python, Google Colab
-
-Pandas, NumPy, Matplotlib, Seaborn
-
-Scikit-Learn, Random Forest, Linear Regression
-
-Power BI
-
-Excel / CSV
-🌟 Key Outcomes
-
-Identified factors that most influence sales:
-
-Outlet Type, Size, Location & Item Type
-
-Built ML model with strong prediction performance using Random Forest
-
-Created dashboard for real-time sales monitoring & decision support
-📢 Future Enhancements
-
-Deep learning based forecasting (LSTM / Prophet model)
-
-Improve deployment by building a Flask / Streamlit web app
-
-Real-time sales prediction API
+- Split by item, so the same product never appears in both train and test
+- The data has no order dates, so this predicts sales per item and not future months. A true forecast needs dated sales.
